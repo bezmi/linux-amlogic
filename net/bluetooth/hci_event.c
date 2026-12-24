@@ -3247,6 +3247,12 @@ static void hci_encrypt_change_evt(struct hci_dev *hdev, struct sk_buff *skb)
 
 		hci_req_init(&req, hdev);
 
+		/* Assume the minimum key size until the controller reports the
+		 * real one, so that an L2CAP connect request that arrives
+		 * meanwhile is not refused with a security block.
+		 */
+		conn->enc_key_size = hdev->min_enc_key_size;
+
 		cp.handle = cpu_to_le16(conn->handle);
 		hci_req_add(&req, HCI_OP_READ_ENC_KEY_SIZE, sizeof(cp), &cp);
 
